@@ -1,0 +1,38 @@
+<?xml version="1.0"?>
+<!--
+  Semantic description of the Lab 3 arm for MoveIt 2.
+  The URDF root is the link "world" (base_link is welded to it by world_fixed), so no
+  virtual joint is needed: the planning frame is "world".
+-->
+<robot name="course_arm">
+  <!-- Arm: joint1..joint4, kinematic chain from the base to the gripper tip (IK point) -->
+  <group name="arm">
+    <chain base_link="base_link" tip_link="tool_tip"/>
+  </group>
+  <!-- Gripper: the prismatic finger joint (simulation only) -->
+  <group name="gripper">
+    <joint name="gripper_joint"/>
+  </group>
+
+  <group_state name="home" group="arm">
+    <joint name="joint1" value="0"/>
+    <joint name="joint2" value="0"/>
+    <joint name="joint3" value="0"/>
+    <joint name="joint4" value="0"/>
+  </group_state>
+  <group_state name="open" group="gripper">
+    <joint name="gripper_joint" value="0.025"/>
+  </group_state>
+  <group_state name="closed" group="gripper">
+    <joint name="gripper_joint" value="0"/>
+  </group_state>
+
+  <!-- Self-collision pairs that can never collide, or always touch by design -->
+  <disable_collisions link1="base_link" link2="link1" reason="Adjacent"/>
+  <disable_collisions link1="link1" link2="link2" reason="Adjacent"/>
+  <disable_collisions link1="link2" link2="link3" reason="Adjacent"/>
+  <disable_collisions link1="link3" link2="end_effector" reason="Adjacent"/>
+  <disable_collisions link1="end_effector" link2="finger_left" reason="Adjacent"/>
+  <disable_collisions link1="end_effector" link2="finger_right" reason="Adjacent"/>
+  <disable_collisions link1="finger_left" link2="finger_right" reason="Default"/>
+</robot>

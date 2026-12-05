@@ -1,0 +1,210 @@
+<?xml version="1.0"?>
+
+<robot name="course_arm" xmlns:xacro="http://www.ros.org/wiki/xacro">
+<!--
+  Lab 3 arm (assignment Figure 1): base 7.1 cm, L1 10 cm, L2 12.8 cm, L3 7 cm, end effector 11 cm.
+  Chain: world (sim only) -> base_link -> joint1 (yaw, z) -> link1 -> joint2 (pitch, y) -> link2
+         -> joint3 (pitch, y) -> link3 -> joint4 (pitch, y) -> end_effector -> gripper fingers / tool_tip
+  Zero pose: L1 vertical, L2 / L3 / gripper horizontal along +x. Positive pitch tips the arm DOWN.
+  arm_autonomy/kinematics.py uses the same numbers (checked by tools/test_model_consistency.py).
+  Joint limits = what the four physical 180-degree servos can follow (10..170 deg servo travel):
+    joint1, joint2  -80 .. +80 deg   (servo 90 deg = joint 0)
+    joint3, joint4  -20 .. +140 deg  (servo 30 deg = joint 0; horn mounted offset, see README)
+-->
+
+  <xacro:arg name="use_sim" default="false"/>
+  <xacro:arg name="controllers_file" default=""/>
+  <xacro:arg name="legacy_ign" default="false"/>
+
+  
+  <xacro:property name="base_h" value="0.071"/>
+  <xacro:property name="l1" value="0.1"/>
+  <xacro:property name="l2" value="0.128"/>
+  <xacro:property name="l3" value="0.07"/>
+  <xacro:property name="ee" value="0.11"/>
+
+  
+  <xacro:property name="j1_lo" value="-1.3963"/>
+  <xacro:property name="j1_hi" value="1.3963"/>
+  <xacro:property name="j2_lo" value="-1.3963"/>
+  <xacro:property name="j2_hi" value="1.3963"/>
+  <xacro:property name="j3_lo" value="-0.3491"/>
+  <xacro:property name="j3_hi" value="2.4435"/>
+  <xacro:property name="j4_lo" value="-0.3491"/>
+  <xacro:property name="j4_hi" value="2.4435"/>
+
+  <material name="gray"><color rgba="0.48 0.52 0.57 1"/></material>
+  <material name="blue"><color rgba="0.16 0.39 0.82 1"/></material>
+  <material name="orange"><color rgba="0.98 0.56 0.16 1"/></material>
+  <material name="dark"><color rgba="0.15 0.15 0.18 1"/></material>
+
+  
+  <xacro:macro name="box_link" params="name sx sy sz cx cy cz mass color">
+    <link name="${name}">
+      <visual>
+        <origin xyz="${cx} ${cy} ${cz}" rpy="0 0 0"/>
+        <geometry><box size="${sx} ${sy} ${sz}"/></geometry>
+        <material name="${color}"/>
+      </visual>
+      <collision>
+        <origin xyz="${cx} ${cy} ${cz}" rpy="0 0 0"/>
+        <geometry><box size="${sx} ${sy} ${sz}"/></geometry>
+      </collision>
+      <inertial>
+        <origin xyz="${cx} ${cy} ${cz}" rpy="0 0 0"/>
+        <mass value="${mass}"/>
+        <inertia ixx="${mass*(sy*sy+sz*sz)/12}" ixy="0" ixz="0"
+                 iyy="${mass*(sx*sx+sz*sz)/12}" iyz="0"
+                 izz="${mass*(sx*sx+sy*sy)/12}"/>
+      </inertial>
+    </link>
+  </xacro:macro>
+
+  <xacro:macro name="arm_joint" params="name parent child ox oy oz ax ay az lower upper effort">
+    <joint name="${name}" type="revolute">
+      <parent link="${parent}"/>
+      <child link="${child}"/>
+      <origin xyz="${ox} ${oy} ${oz}" rpy="0 0 0"/>
+      <axis xyz="${ax} ${ay} ${az}"/>
+      <limit lower="${lower}" upper="${upper}" effort="${effort}" velocity="2.0"/>
+      <dynamics damping="0.2" friction="0.0"/>
+    </joint>
+  </xacro:macro>
+
+  <xacro:macro name="control_joint" params="name lower upper initial">
+    <joint name="${name}">
+      <command_interface name="position">
+        <param name="min">${lower}</param>
+        <param name="max">${upper}</param>
+      </command_interface>
+      <state_interface name="position"><param name="initial_value">${initial}</param></state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+  </xacro:macro>
+
+  
+  
+  <xacro:box_link name="base_link" sx="0.12" sy="0.12" sz="${base_h}"
+                  cx="0" cy="0" cz="${base_h/2}" mass="1.5" color="gray"/>
+  
+  <xacro:box_link name="link1" sx="0.035" sy="0.035" sz="${l1}"
+                  cx="0" cy="0" cz="${l1/2}" mass="0.35" color="blue"/>
+  
+  <xacro:box_link name="link2" sx="${l2}" sy="0.030" sz="0.030"
+                  cx="${l2/2}" cy="0" cz="0" mass="0.30" color="blue"/>
+  
+  <xacro:box_link name="link3" sx="${l3}" sy="0.025" sz="0.025"
+                  cx="${l3/2}" cy="0" cz="0" mass="0.20" color="orange"/>
+
+  
+  <!-- ===== End effector (11 cm from joint4 to the tip) =====
+       end_effector : palm 3.5 cm long (joint4 frame at its back face)
+       finger_right : fixed finger, 7.5 cm, centre y = -18.5 mm (Lab 2 style)
+       finger_left  : moving finger on gripper_joint (prismatic, +y = opening)
+                      gripper_joint = 0.000 -> CLOSED (fingers touching)
+                      gripper_joint = 0.025 -> OPEN   (25 mm gap)
+       tool_tip     : nominal tip reference on the tool x-axis, 3.5 + 7.5 = 11 cm from joint4 (FK/IK point) -->
+  <xacro:property name="palm_len" value="0.035"/>
+  <xacro:property name="finger_len" value="${ee - palm_len}"/>
+  <xacro:property name="finger_w" value="0.012"/>
+  <xacro:property name="grip_open" value="0.025"/>
+  <xacro:box_link name="end_effector" sx="${palm_len}" sy="0.05" sz="0.03"
+                  cx="${palm_len/2}" cy="0" cz="0" mass="0.12" color="dark"/>
+  <xacro:box_link name="finger_left" sx="${finger_len}" sy="${finger_w}" sz="0.02"
+                  cx="${finger_len/2}" cy="-0.0065" cz="0" mass="0.02" color="orange"/>
+  <xacro:box_link name="finger_right" sx="${finger_len}" sy="${finger_w}" sz="0.02"
+                  cx="${finger_len/2}" cy="-0.0185" cz="0" mass="0.02" color="orange"/>
+  <joint name="gripper_joint" type="prismatic">
+    <parent link="end_effector"/>
+    <child link="finger_left"/>
+    <origin xyz="${palm_len} 0 0" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="0" upper="${grip_open}" effort="10" velocity="0.1"/>
+    <dynamics damping="0.2" friction="0"/>
+  </joint>
+  <joint name="finger_fixed" type="fixed">
+    <parent link="end_effector"/>
+    <child link="finger_right"/>
+    <origin xyz="${palm_len} 0 0" rpy="0 0 0"/>
+  </joint>
+  <link name="tool_tip"/>
+  <joint name="tool_fixed" type="fixed">
+    <parent link="end_effector"/>
+    <child link="tool_tip"/>
+    <origin xyz="${ee} 0 0" rpy="0 0 0"/>
+  </joint>
+
+
+  
+  <xacro:arm_joint name="joint1" parent="base_link" child="link1"
+                   ox="0" oy="0" oz="${base_h}" ax="0" ay="0" az="1"
+                   lower="${j1_lo}" upper="${j1_hi}" effort="8"/>
+  <xacro:arm_joint name="joint2" parent="link1" child="link2"
+                   ox="0" oy="0" oz="${l1}" ax="0" ay="1" az="0"
+                   lower="${j2_lo}" upper="${j2_hi}" effort="8"/>
+  <xacro:arm_joint name="joint3" parent="link2" child="link3"
+                   ox="${l2}" oy="0" oz="0" ax="0" ay="1" az="0"
+                   lower="${j3_lo}" upper="${j3_hi}" effort="6"/>
+  <xacro:arm_joint name="joint4" parent="link3" child="end_effector"
+                   ox="${l3}" oy="0" oz="0" ax="0" ay="1" az="0"
+                   lower="${j4_lo}" upper="${j4_hi}" effort="4"/>
+
+  
+  <xacro:if value="$(arg use_sim)">
+    <gazebo>
+      <plugin filename="ignition-gazebo-detachable-joint-system" name="ignition::gazebo::systems::DetachableJoint">
+        <parent_link>end_effector</parent_link><child_model>lab3_payload</child_model>
+        <child_link>payload_link</child_link><initial_attach>false</initial_attach>
+        <attach_topic>/lab3/attach</attach_topic><detach_topic>/lab3/detach</detach_topic>
+      </plugin>
+    </gazebo>
+    
+    <link name="world"/>
+    <joint name="world_fixed" type="fixed">
+      <parent link="world"/>
+      <child link="base_link"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+    </joint>
+
+    
+    <xacro:unless value="$(arg legacy_ign)">
+      <ros2_control name="GazeboSimSystem" type="system">
+        <hardware>
+          <plugin>gz_ros2_control/GazeboSimSystem</plugin>
+        </hardware>
+        <xacro:control_joint name="joint1" lower="${j1_lo}" upper="${j1_hi}" initial="0.0"/>
+        <xacro:control_joint name="joint2" lower="${j2_lo}" upper="${j2_hi}" initial="0.0"/>
+        <xacro:control_joint name="joint3" lower="${j3_lo}" upper="${j3_hi}" initial="0.0"/>
+        <xacro:control_joint name="joint4" lower="${j4_lo}" upper="${j4_hi}" initial="0.0"/>
+        <xacro:control_joint name="gripper_joint" lower="0" upper="${grip_open}" initial="${grip_open}"/>
+      </ros2_control>
+      <gazebo>
+        <plugin filename="gz_ros2_control-system" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+          <parameters>$(arg controllers_file)</parameters>
+          <position_proportional_gain>1.0</position_proportional_gain>
+        </plugin>
+      </gazebo>
+    </xacro:unless>
+
+    
+    <xacro:if value="$(arg legacy_ign)">
+      <ros2_control name="IgnitionSystem" type="system">
+        <hardware>
+          <plugin>ign_ros2_control/IgnitionSystem</plugin>
+        </hardware>
+        <xacro:control_joint name="joint1" lower="${j1_lo}" upper="${j1_hi}" initial="0.0"/>
+        <xacro:control_joint name="joint2" lower="${j2_lo}" upper="${j2_hi}" initial="0.0"/>
+        <xacro:control_joint name="joint3" lower="${j3_lo}" upper="${j3_hi}" initial="0.0"/>
+        <xacro:control_joint name="joint4" lower="${j4_lo}" upper="${j4_hi}" initial="0.0"/>
+        <xacro:control_joint name="gripper_joint" lower="0" upper="${grip_open}" initial="${grip_open}"/>
+      </ros2_control>
+      <gazebo>
+        <plugin filename="ign_ros2_control-system" name="ign_ros2_control::IgnitionROS2ControlPlugin">
+          <parameters>$(arg controllers_file)</parameters>
+          <position_proportional_gain>1.0</position_proportional_gain>
+        </plugin>
+      </gazebo>
+    </xacro:if>
+  </xacro:if>
+
+</robot>

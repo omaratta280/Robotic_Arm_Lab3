@@ -1,0 +1,26 @@
+# Serial bridge configuration (node name "serial_bridge").
+# Servo order = Arduino argument order "a1,a2,a3,a4":
+#   servo 1 = D9  = joint1 (base yaw)       servo 2 = D10 = joint2 (shoulder)
+#   servo 3 = D11 = joint3 (elbow)          servo 4 = D12 = joint4 (wrist)
+#
+# Conversion:  servo_deg = center + sign * degrees(joint_rad) + offset, clamped to [min, max]
+#   joint1, joint2:  -80..+80 deg  -> servo 10..170   (center 90)
+#   joint3, joint4:  -20..+140 deg -> servo 10..170   (center 30: mount the horn so that
+#                     servo 30 deg = link straight in line with the previous link)
+# After calibration edit sign / offset / min / max here AND the HOME/MIN/MAX arrays in
+# firmware/arm_servo_firmware/arm_servo_firmware.ino (HOME = center + offset).
+serial_bridge:
+  ros__parameters:
+    topic: /arm_controller/joint_trajectory
+    port: /dev/ttyACM0          # overridden by the launch argument `port`
+    baud: 115200                # must equal BAUD_RATE in the firmware
+    dry_run: false
+    send_rate_hz: 50.0          # set-points per second while moving
+    resend_period_s: 1.0        # keep-alive resend of an unchanged command
+    arduino_boot_wait_s: 2.0    # the Uno resets when the port is opened
+    joint_names: [joint1, joint2, joint3, joint4]
+    servo_center_deg: [90.0, 90.0, 30.0, 30.0]    # servo angle at joint angle 0
+    servo_sign: [1.0, 1.0, 1.0, 1.0]               # -1.0 reverses a servo
+    servo_offset_deg: [0.0, 0.0, 0.0, 0.0]         # calibration trim (servo degrees)
+    servo_min_deg: [10.0, 10.0, 10.0, 10.0]        # safe limits, inside the firmware's
+    servo_max_deg: [170.0, 170.0, 170.0, 170.0]
