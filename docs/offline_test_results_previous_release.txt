@@ -1,0 +1,77 @@
+Command (baseline and release):
+python -m pytest -q src/arm_autonomy/test src/arm_hardware/test tools
+
+Original archive baseline:
+........................................................................ [ 72%]
+...s........................                                             [100%]
+99 passed, 1 skipped in 38.70s
+
+Initial corrected run (before new regressions):
+........................................................................ [ 72%]
+...s........................                                             [100%]
+99 passed, 1 skipped in 43.83s
+
+First expanded regression run (intermediate, not release):
+...............................................F........................ [ 64%]
+.........s.............................                                  [100%]
+=================================== FAILURES ===================================
+_____________ test_integrated_controller_setpoints_pause_and_reset _____________
+
+    def test_integrated_controller_setpoints_pause_and_reset():
+        import rclpy.node as stub_node
+        import arm_hardware.serial_bridge as sb
+        from control_msgs.msg import JointTrajectoryControllerState
+        stub_node.PARAM_OVERRIDES.clear();stub_node.PARAM_OVERRIDES.update({'follow_controller':True,'dry_run':True})
+        node=sb.SerialBridge()
+        def state(sec,q):
+            msg=JointTrajectoryControllerState();msg.header.stamp.sec=sec;msg.joint_names=['joint4','joint1','joint3','joint2'];msg.desired.positions=[q[3],q[0],q[2],q[1]];node.on_controller_state(msg)
+>       state(2,[0,0,0,0]);node.on_trajectory(make_trajectory([.2,.3,.4,.5],2));state(3,[.1,.2,.3,.4]);node.tick()
+        ^^^^^^^^^^^^^^^^^^
+
+tools/test_bridge_e2e.py:303: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tools/test_bridge_e2e.py:302: in state
+    msg=JointTrajectoryControllerState();msg.header.stamp.sec=sec;msg.joint_names=['joint4','joint1','joint3','joint2'];msg.desired.positions=[q[3],q[0],q[2],q[1]];node.on_controller_state(msg)
+                                                                                                                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <arm_hardware.serial_bridge.SerialBridge object at 0x7f2e614ee710>
+msg = <control_msgs.msg.JointTrajectoryControllerState object at 0x7f2e617bb8c0>
+
+    def on_controller_state(self, msg):
+        # Humble controller computes the desired setpoint using its own interpolation and simulation clock.
+        stamp = msg.header.stamp.sec + msg.header.stamp.nanosec*1e-9
+        if self.last_controller_stamp is not None and stamp < self.last_controller_stamp:
+            self.armed = False
+            self.controller_fault = True
+            self.get_logger().warning('Simulation clock reset: servo stream disarmed; send a new trajectory')
+        self.last_controller_stamp = stamp
+        self.last_controller_received = time.monotonic()
+        try:
+            names=list(msg.joint_names)
+            desired = msg.desired.positions
+            if len(names)!=4 or set(names)!=set(FIRMWARE_JOINTS) or len(desired)!=4:
+                raise ValueError('unexpected controller state')
+>           raw=[c.center+c.sign*math.degrees(desired[names.index(c.name)])+c.offset for c in self.cals]
+                                 ^^^^
+E           NameError: name 'math' is not defined. Did you forget to import 'math'?
+
+src/arm_hardware/arm_hardware/serial_bridge.py:185: NameError
+=========================== short test summary info ============================
+FAILED tools/test_bridge_e2e.py::test_integrated_controller_setpoints_pause_and_reset - NameError: name 'math' is not defined. Did you forget to import 'math'?
+1 failed, 109 passed, 1 skipped in 45.37s
+
+Fixed missing math import; targeted rerun passed.
+
+Final release run:
+........................................................................ [ 64%]
+.........s.............................                                  [100%]
+110 passed, 1 skipped in 45.70s
+
+Static checks:
+Python compileall: PASS
+XML/Xacro source/SDF/SRDF/SVG parse: 12 files PASS
+YAML parse: 6 files PASS
+
+Skip: non-simulation model intentionally contains no ros2_control.
+ROS, Gazebo, xacro executable, check_urdf, colcon and Arduino toolchain not installed; no native run.

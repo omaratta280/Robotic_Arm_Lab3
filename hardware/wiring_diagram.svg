@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="910" height="640" viewBox="0 0 910 640" font-family="sans-serif" font-size="13">
+  <style>
+    .box{fill:#f4f6fa;stroke:#445;stroke-width:1.5}
+    .sig{stroke:#e08a00;stroke-width:3;fill:none}
+    .pwr{stroke:#d22;stroke-width:3;fill:none}
+    .gnd{stroke:#222;stroke-width:3;fill:none}
+    .usb{stroke:#06c;stroke-width:3;fill:none;stroke-dasharray:8 5}
+    .t{fill:#111}.s{fill:#555;font-size:11px}
+  </style>
+  <rect width="910" height="640" fill="#fff"/>
+  <text class="t" x="20" y="30" font-size="18" font-weight="bold">Wiring - Arduino Uno + 4 positional servos (one per joint) + external supply</text>
+  <rect class="box" x="20" y="250" width="110" height="60" rx="6"/><text class="t" x="40" y="275">ROS 2 PC</text><text class="s" x="40" y="293">USB, 115200 baud</text>
+  <rect class="box" x="220" y="90" width="210" height="420" rx="8"/><text class="t" x="275" y="115" font-weight="bold">Arduino Uno</text>
+  <path class="usb" d="M130 280 H220"/><text class="s" x="140" y="270">USB-B</text>
+  <circle cx="430" cy="160" r="5" fill="#e08a00"/><text class="t" x="368" y="165">D9</text>
+  <path class="sig" d="M430 160 H640"/>
+  <rect class="box" x="640" y="132" width="252" height="56" rx="6"/>
+  <text class="t" x="652" y="152" font-weight="bold">Servo 1 (joint1 - base yaw)</text>
+  <text class="s" x="652" y="168">orange = signal D9 | red = V+ | brown = GND</text>
+  <text class="s" x="652" y="182">joint 0 deg = servo 90 deg</text>
+  <path class="pwr" d="M610 172 H640"/><path class="gnd" d="M590 180 H640"/>
+  <circle cx="430" cy="230" r="5" fill="#e08a00"/><text class="t" x="360" y="235">D10</text>
+  <path class="sig" d="M430 230 H640"/>
+  <rect class="box" x="640" y="202" width="252" height="56" rx="6"/>
+  <text class="t" x="652" y="222" font-weight="bold">Servo 2 (joint2 - shoulder)</text>
+  <text class="s" x="652" y="238">orange = signal D10 | red = V+ | brown = GND</text>
+  <text class="s" x="652" y="252">joint 0 deg = servo 90 deg</text>
+  <path class="pwr" d="M610 242 H640"/><path class="gnd" d="M590 250 H640"/>
+  <circle cx="430" cy="300" r="5" fill="#e08a00"/><text class="t" x="360" y="305">D11</text>
+  <path class="sig" d="M430 300 H640"/>
+  <rect class="box" x="640" y="272" width="252" height="56" rx="6"/>
+  <text class="t" x="652" y="292" font-weight="bold">Servo 3 (joint3 - elbow)</text>
+  <text class="s" x="652" y="308">orange = signal D11 | red = V+ | brown = GND</text>
+  <text class="s" x="652" y="322">joint 0 deg = servo 30 deg</text>
+  <path class="pwr" d="M610 312 H640"/><path class="gnd" d="M590 320 H640"/>
+  <circle cx="430" cy="370" r="5" fill="#e08a00"/><text class="t" x="360" y="375">D12</text>
+  <path class="sig" d="M430 370 H640"/>
+  <rect class="box" x="640" y="342" width="252" height="56" rx="6"/>
+  <text class="t" x="652" y="362" font-weight="bold">Servo 4 (joint4 - wrist)</text>
+  <text class="s" x="652" y="378">orange = signal D12 | red = V+ | brown = GND</text>
+  <text class="s" x="652" y="392">joint 0 deg = servo 30 deg</text>
+  <path class="pwr" d="M610 382 H640"/><path class="gnd" d="M590 390 H640"/>
+  <circle cx="430" cy="460" r="5" fill="#222"/><text class="t" x="365" y="465">GND</text>
+  <rect class="box" x="560" y="540" width="300" height="70" rx="6"/>
+  <text class="t" x="572" y="562" font-weight="bold">External supply 5-6 V, at least 4 A</text>
+  <text class="s" x="572" y="580">+ 1000 uF capacitor across + and - near the servos</text>
+  <text class="s" x="572" y="597">NEVER power the servos from the Arduino 5V pin</text>
+  <path class="pwr" d="M610 540 V172"/><text class="s" x="614" y="530" fill="#d22">+ (V+)</text>
+  <path class="gnd" d="M590 540 V180"/>
+  <path class="gnd" d="M430 460 H590"/><text class="s" x="440" y="452">common ground: Arduino GND to supply -</text>
+  <text class="s" x="20" y="560">Legend:</text>
+  <path class="sig" d="M20 578 H60"/><text class="s" x="66" y="582">signal (PWM)</text>
+  <path class="pwr" d="M20 596 H60"/><text class="s" x="66" y="600">servo power +</text>
+  <path class="gnd" d="M160 578 H200"/><text class="s" x="206" y="582">ground</text>
+  <path class="usb" d="M160 596 H200"/><text class="s" x="206" y="600">USB (data + Arduino power)</text>
+</svg>

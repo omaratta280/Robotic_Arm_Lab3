@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="720" viewBox="0 0 860 720" font-family="sans-serif" font-size="13">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="context-stroke"/></marker></defs>
+<style>.lk{stroke:#3a63c8;stroke-width:10;stroke-linecap:round}.t{fill:#111}.s{fill:#444;font-size:12px}
+.g{stroke:#999;stroke-width:1;stroke-dasharray:5 4}.d{stroke:#c0392b;stroke-width:1.5;marker-end:url(#ar);marker-start:url(#ar)}
+.ld{stroke:#aaa;stroke-width:1}</style>
+<rect width="860" height="720" fill="#fff"/>
+<text class="t" x="20" y="28" font-size="17" font-weight="bold">Geometric IK in the arm plane - example pick target (r, z) = (0.10, 0.20) m</text>
+<line x1="30" y1="620" x2="830" y2="620" stroke="#333" stroke-width="2"/><text class="s" x="720" y="612">working plane</text>
+<rect x="161.0" y="502.85" width="198.0" height="117.14999999999999" fill="#d9dde3" stroke="#555" rx="4"/>
+<line class="lk" x1="260" y1="502.85" x2="260" y2="337.85"/>
+<line class="g" x1="260" y1="337.85" x2="820" y2="337.85"/><text class="s" x="660" y="353.85">shoulder height H = 0.171 m</text>
+<line class="g" style="stroke:#c0392b" x1="260.0" y1="337.85" x2="425.0" y2="108.5"/>
+<line class="lk" x1="260.0" y1="337.85" x2="312.1709125446089" y2="133.19508096734455"/>
+<line class="lk" style="stroke:#f08a24" x1="312.1709125446089" y1="133.19508096734455" x2="425.0" y2="108.5"/>
+<line class="lk" style="stroke:#333;stroke-width:6" x1="425.0" y1="108.5" x2="425.0" y2="290.0"/>
+<circle cx="260.0" cy="337.85" r="8" fill="#fff" stroke="#111" stroke-width="2"/>
+<circle cx="312.1709125446089" cy="133.19508096734455" r="8" fill="#fff" stroke="#111" stroke-width="2"/>
+<circle cx="425.0" cy="108.5" r="8" fill="#fff" stroke="#111" stroke-width="2"/>
+<circle cx="425.0" cy="290.0" r="7" fill="#c0392b"/>
+<line class="ld" x1="260.0" y1="337.85" x2="166.4" y2="393.85"/>
+<text class="t" x="44" y="397.85">shoulder (joint2)</text>
+<text class="s" x="44" y="413.85">q2 = -75.7 deg (L2 raised)</text>
+<line class="ld" x1="312.1709125446089" y1="133.19508096734455" x2="134.8" y2="89.19508096734455"/>
+<text class="t" x="34" y="93.19508096734455">elbow (joint3)</text>
+<text class="s" x="34" y="109.19508096734455">q3 = +63.4 deg  (elbow-up branch)</text>
+<line class="ld" x1="425.0" y1="108.5" x2="520.0" y2="64.5"/>
+<text class="t" x="524" y="68.5">wrist (joint4)</text>
+<text class="s" x="524" y="84.5">q4 = phi - q2 - q3 = 102.3 deg</text>
+<line class="ld" x1="425.0" y1="290.0" x2="520.0" y2="306.0"/>
+<text class="t" x="524" y="310.0">target = gripper tip</text>
+<text class="s" x="524" y="326.0">(r, z) = (0.100, 0.200)</text>
+<line class="ld" x1="286.08545627230444" y1="235.5225404836723" x2="130.4" y2="251.5225404836723"/>
+<text class="t" x="44" y="255.5225404836723">L2 = 0.128 m</text>
+<line class="ld" x1="368.58545627230444" y1="120.84754048367222" x2="390.4" y2="49.19508096734455"/>
+<text class="t" x="304" y="53.19508096734455">L3 = 0.070 m</text>
+<line class="ld" x1="425.0" y1="199.25" x2="520.0" y2="185.25"/>
+<text class="t" x="524" y="189.25">LE = 0.110 m</text>
+<text class="s" x="524" y="205.25">approach phi = +90 deg (straight down)</text>
+<line class="d" x1="260" y1="371.85" x2="425.0" y2="371.85"/><text class="s" x="270" y="389.85">u = r - LE cos(phi) = 0.100</text>
+<line class="d" x1="830" y1="337.85" x2="830" y2="108.5"/><text class="s" x="822" y="235.175" text-anchor="end">v = H - z_w</text><text class="s" x="822" y="251.175" text-anchor="end">= 0.171 - 0.310 = -0.139</text>
+<line class="g" x1="425.0" y1="108.5" x2="835" y2="108.5"/>
+<g transform="translate(20,650)"><text class="s" x="0" y="0">Red dashed: shoulder-wrist distance D = sqrt(u^2 + v^2) = 0.171 m.  Law of cosines: cos q3 = (D^2 - L2^2 - L3^2) / (2 L2 L3) = 0.449</text>
+<text class="s" x="0" y="18">so q3 = +/-63.4 deg.  q2 = atan2(v, u) - atan2(L3 sin q3, L2 + L3 cos q3) = -54.3 - 21.4 = -75.7 deg (angles measured DOWNWARD).</text>
+<text class="s" x="0" y="36">The elbow-down branch (q3 = -63.4 deg) needs q4 = 186 deg, outside the joint4 limit, so it is rejected.</text></g>
+</svg>

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="600" viewBox="0 0 900 600" font-family="sans-serif" font-size="13">
+<defs>
+ <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="context-stroke"/></marker>
+</defs>
+<style>.lk{stroke:#3a63c8;stroke-width:12;stroke-linecap:round}.base{fill:#d9dde3;stroke:#555}
+.xa{stroke:#d22;stroke-width:2.2;marker-end:url(#ar)}.za{stroke:#1a8f3a;stroke-width:2.2;marker-end:url(#ar)}
+.t{fill:#111}.s{fill:#555;font-size:11px}.dim{stroke:#777;stroke-width:1;marker-end:url(#ar);marker-start:url(#ar)}</style>
+<rect width="900" height="600" fill="#fff"/>
+<text class="t" x="20" y="28" font-size="17" font-weight="bold">DH frames of the Lab 3 arm - side view (x right, z up), zero pose q1 = q2 = q3 = q4 = 0</text>
+<line x1="30" y1="420" x2="870" y2="420" stroke="#333" stroke-width="2"/><text class="s" x="740" y="436">working plane (z = 0)</text>
+<rect class="base" x="160.0" y="313.5" width="180.0" height="106.49999999999999" rx="4"/><text class="s" x="167.5" y="390.0">base 12 x 12 x 7.1 cm</text>
+<line class="lk" x1="250" y1="313.5" x2="250" y2="163.5"/><text class="s" x="262" y="240.0">L1 = 10 cm</text>
+<line class="lk" x1="250" y1="163.5" x2="442.0" y2="163.5"/>
+<line class="lk" style="stroke:#f08a24" x1="442.0" y1="163.5" x2="547.0" y2="163.5"/>
+<line class="lk" style="stroke:#333;stroke-width:7" x1="547.0" y1="163.5" x2="712.0" y2="163.5"/>
+<circle cx="250" cy="163.5" r="9" fill="#fff" stroke="#111" stroke-width="2"/>
+<circle cx="442.0" cy="163.5" r="9" fill="#fff" stroke="#111" stroke-width="2"/>
+<circle cx="547.0" cy="163.5" r="9" fill="#fff" stroke="#111" stroke-width="2"/>
+<rect x="241" y="308.5" width="18" height="10" fill="#111"/><text class="s" x="264" y="317.5">joint1 (yaw)</text>
+<line class="xa" x1="47.5" y1="420.0" x2="95.5" y2="420.0"/>
+<line class="za" x1="47.5" y1="420.0" x2="47.5" y2="372.0"/>
+<text class="t" x="17.5" y="414.0" font-weight="bold">{0}</text>
+<text class="s" x="27.5" y="436">{0} drawn offset for clarity:</text>
+<line class="xa" x1="250" y1="163.5" x2="298" y2="163.5"/>
+<circle cx="250" cy="163.5" r="6" fill="#fff" stroke="#1a8f3a" stroke-width="2"/><path d="M246 159.5 L254 167.5 M254 159.5 L246 167.5" stroke="#1a8f3a" stroke-width="2"/>
+<line class="xa" style="stroke:#888;stroke-dasharray:3 2" x1="250" y1="171.5" x2="250" y2="197.5"/><text class="s" x="254" y="207.5">y</text>
+<text class="t" x="220" y="149.5" font-weight="bold">{1}</text>
+<text class="s" x="188" y="167.5">joint2</text>
+<line class="xa" x1="442.0" y1="163.5" x2="490.0" y2="163.5"/>
+<circle cx="442.0" cy="163.5" r="6" fill="#fff" stroke="#1a8f3a" stroke-width="2"/><path d="M438.0 159.5 L446.0 167.5 M446.0 159.5 L438.0 167.5" stroke="#1a8f3a" stroke-width="2"/>
+<line class="xa" style="stroke:#888;stroke-dasharray:3 2" x1="442.0" y1="171.5" x2="442.0" y2="197.5"/><text class="s" x="446.0" y="207.5">y</text>
+<text class="t" x="432.0" y="145.5" font-weight="bold">{2}</text>
+<text class="s" x="428.0" y="131.5">joint3</text>
+<line class="xa" x1="547.0" y1="163.5" x2="595.0" y2="163.5"/>
+<circle cx="547.0" cy="163.5" r="6" fill="#fff" stroke="#1a8f3a" stroke-width="2"/><path d="M543.0 159.5 L551.0 167.5 M551.0 159.5 L543.0 167.5" stroke="#1a8f3a" stroke-width="2"/>
+<line class="xa" style="stroke:#888;stroke-dasharray:3 2" x1="547.0" y1="171.5" x2="547.0" y2="197.5"/><text class="s" x="551.0" y="207.5">y</text>
+<text class="t" x="527.0" y="145.5" font-weight="bold">{3} = {4}</text>
+<text class="s" x="533.0" y="131.5">joint4</text>
+<line class="xa" x1="712.0" y1="163.5" x2="760.0" y2="163.5"/>
+<circle cx="712.0" cy="163.5" r="6" fill="#fff" stroke="#1a8f3a" stroke-width="2"/><path d="M708.0 159.5 L716.0 167.5 M716.0 159.5 L708.0 167.5" stroke="#1a8f3a" stroke-width="2"/>
+<line class="xa" style="stroke:#888;stroke-dasharray:3 2" x1="712.0" y1="171.5" x2="712.0" y2="197.5"/><text class="s" x="716.0" y="207.5">y</text>
+<text class="t" x="708.0" y="145.5" font-weight="bold">{E} tip</text>
+<line class="dim" x1="254" y1="262.5" x2="438.0" y2="262.5"/><text class="s" x="301.0" y="277.5">a2 = L2 = 12.8 cm</text>
+<line class="dim" x1="446.0" y1="262.5" x2="543.0" y2="262.5"/><text class="s" x="469.5" y="277.5">a3 = 7 cm</text>
+<line class="dim" x1="551.0" y1="262.5" x2="708.0" y2="262.5"/><text class="s" x="599.5" y="277.5">T4E: 11 cm</text>
+<line class="dim" x1="107.5" y1="417" x2="107.5" y2="166.5"/><text class="s" x="112" y="270.0">d1 =</text><text class="s" x="96" y="290">17.1 cm</text>
+<g transform="translate(20,460)">
+<rect width="860" height="125" rx="6" fill="#f6f7f9" stroke="#ccd"/>
+<line class="xa" x1="16" y1="24" x2="56" y2="24"/><text class="s" x="64" y="28">x-axis of each frame (red); frames 1..E all have x along the link in the zero pose</text>
+<line class="za" x1="36" y1="58" x2="36" y2="38"/><text class="s" x="64" y="52">z0: base yaw axis (joint1 rotates about it)</text>
+<circle cx="36" cy="76" r="6" fill="#fff" stroke="#1a8f3a" stroke-width="2"/><path d="M32 72 L40 80 M40 72 L32 80" stroke="#1a8f3a" stroke-width="2"/>
+<text class="s" x="64" y="80">z1 = z2 = z3 = z4: pitch axes, pointing INTO the page (= URDF +y). This comes from alpha1 = -90 deg.</text>
+<text class="s" x="64" y="98">y1..y4 then point DOWN (grey dashed), so positive q2, q3, q4 turn the arm downward - the same sign as the URDF joints.</text>
+<text class="s" x="64" y="116">Frame 4 coincides with frame 3 at joint4 when q4 = 0 (a4 = 0, it only adds the rotation q4); T4E is the 11 cm gripper.</text>
+</g>
+<text class="s" x="30" y="448">its origin is on the plane under joint1</text>
+</svg>
